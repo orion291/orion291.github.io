@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartBench · 实验台轻敲交互板｜功能方案</title>
+<meta name="description" content="SmartBench 功能方案：面向电子实验台的轻敲交互板，左右两区、单击双击、灯光控制与电脑翻页。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --ink:#14251f;
+    --green:#1B3B31;
+    --green-2:#255246;
+    --green-3:#326b59;
+    --copper:#B4763A;
+    --copper-2:#D7A36A;
+    --paper:#F7F2E9;
+    --paper-2:#EFE7DB;
+    --white:#FFFDF8;
+    --muted:#6C766F;
+    --line:rgba(27,59,49,.15);
+    --line-strong:rgba(27,59,49,.28);
+    --shadow:0 18px 48px rgba(20,37,31,.10);
+    --radius:22px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 4%, rgba(180,118,58,.10), transparent 32rem),
+      radial-gradient(circle at 92% 22%, rgba(27,59,49,.09), transparent 36rem),
+      var(--paper);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:.35;
+    background-image:
+      linear-gradient(rgba(27,59,49,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(27,59,49,.045) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image:linear-gradient(to bottom, rgba(0,0,0,.7), transparent 70%);
+    z-index:-1;
+  }
+
+  a{color:inherit;}
+  button{font:inherit;}
+
+  .topbar{
+    position:sticky;
+    top:0;
+    z-index:30;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    padding:14px clamp(18px,4vw,56px);
+    background:rgba(247,242,233,.82);
+    backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    text-decoration:none;
+    font-weight:700;
+    letter-spacing:.12em;
+    font-size:13px;
+  }
+  .brand-mark{
+    width:30px;
+    height:30px;
+    border-radius:10px;
+    background:var(--green);
+    position:relative;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+  }
+  .brand-mark::before,
+  .brand-mark::after{
+    content:"";
+    position:absolute;
+    background:var(--copper-2);
+    border-radius:2px;
+  }
+  .brand-mark::before{width:12px;height:2px;left:9px;top:10px;}
+  .brand-mark::after{width:2px;height:12px;left:14px;top:5px;}
+  .nav{
+    display:flex;
+    gap:20px;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .nav a{text-decoration:none;transition:color .2s ease;}
+  .nav a:hover{color:var(--green);}
+  .top-note{
+    font-size:12px;
+    color:var(--copper);
+    border:1px solid rgba(180,118,58,.35);
+    border-radius:999px;
+    padding:4px 11px;
+    white-space:nowrap;
+  }
+
+  .wrap{
+    width:min(1180px, calc(100% - 36px));
+    margin:0 auto;
+  }
+
+  .hero{
+    display:grid;
+    grid-template-columns:1.06fr .94fr;
+    gap:clamp(28px,5vw,72px);
+    align-items:center;
+    padding:clamp(52px,7vw,94px) 0 clamp(46px,6vw,78px);
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    margin:0 0 18px;
+    color:var(--copper);
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    font-weight:700;
+  }
+  .eyebrow::before{
+    content:"";
+    width:28px;
+    height:1px;
+    background:var(--copper);
+    display:inline-block;
+  }
+  h1,h2,h3,.serif{
+    font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+    font-weight:700;
+    letter-spacing:-.01em;
+  }
+  h1{
+    margin:0;
+    font-size:clamp(38px,5.3vw,68px);
+    line-height:1.18;
+    letter-spacing:-.035em;
+  }
+  h1 em{
+    color:var(--copper);
+    font-style:normal;
+    white-space:nowrap;
+  }
+  .hero-lede{
+    margin:24px 0 28px;
+    max-width:37em;
+    color:#415149;
+    font-size:clamp(15px,1.6vw,18px);
+    line-height:1.9;
+  }
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:30px;
+  }
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 12px;
+    border:1px solid var(--line-strong);
+    border-radius:999px;
+    background:rgba(255,253,248,.55);
+    font-size:12px;
+    color:var(--green);
+    font-weight:500;
+  }
+  .chip::before{
+    content:"";
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--copper);
+  }
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;}
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:0 18px;
+    border-radius:999px;
+    text-decoration:none;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:transform .2s ease, background .2s ease, border-color .2s ease, color .2s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary{background:var(--green);color:#fff;}
+  .btn-primary:hover{background:var(--green-2);}
+  .btn-ghost{
+    background:transparent;
+    color:var(--green);
+    border-color:var(--line-strong);
+  }
+  .btn-ghost:hover{border-color:var(--copper);color:var(--copper);}
+
+  .board-shell{
+    position:relative;
+    padding:16px;
+    border-radius:30px;
+    background:linear-gradient(145deg, rgba(255,253,248,.86), rgba(239,231,219,.66));
+    border:1px solid rgba(27,59,49,.14);
+    box-shadow:var(--shadow);
+  }
+  .board-shell::before{
+    content:"";
+    position:absolute;
+    inset:8px;
+    border-radius:24px;
+    border:1px dashed rgba(180,118,58,.24);
+    pointer-events:none;
+  }
+  .board-topline{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:2px 8px 12px;
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+  }
+  .board{
+    position:relative;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    aspect-ratio:3/2;
+    padding:18px;
+    border-radius:20px;
+    background:
+      linear-gradient(135deg, rgba(255,255,255,.20), transparent 42%),
+      linear-gradient(140deg, #DEC8A7, #C8AA7E);
+    border:1px solid rgba(90,58,25,.28);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.35),
+      inset 0 -16px 28px rgba(90,58,25,.10),
+      0 16px 28px rgba(74,49,23,.12);
+    overflow:hidden;
+  }
+  .board::before{
+    content:"";
+    position:absolute;
+    inset:8px;
+    border:1px solid rgba(255,255,255,.28);
+    border-radius:13px;
+    pointer-events:none;
+  }
+  .board::after{
+    content:"独立操作板";
+    position:absolute;
+    left:50%;
+    top:8px;
+    transform:translateX(-50%);
+    font-size:10px;
+    letter-spacing:.18em;
+    color:rgba(80,52,24,.58);
+    background:rgba(255,255,255,.22);
+    padding:2px 9px;
+    border-radius:999px;
+    pointer-events:none;
+  }
+  .zone{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    align-items:flex-start;
+    text-align:left;
+    padding:18px 16px;
+    border:1px solid rgba(255,255,255,.48);
+    border-radius:14px;
+    background:rgba(255,253,248,.16);
+    color:#25352d;
+    cursor:pointer;
+    overflow:hidden;
+    touch-action:manipulation;
+    transition:background .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .zone:hover{
+    background:rgba(255,253,248,.30);
+    border-color:rgba(255,255,255,.82);
+    transform:translateY(-1px);
+  }
+  .zone:active{transform:translateY(0) scale(.99);}
+  .zone:focus-visible{outline:3px solid rgba(180,118,58,.48);outline-offset:3px;}
+  .zone.hit::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:14px;
+    border:2px solid rgba(180,118,58,.65);
+    animation:zonePulse .45s ease forwards;
+    pointer-events:none;
+  }
+  @keyframes zonePulse{
+    from{transform:scale(.96);opacity:.9;}
+    to{transform:scale(1.04);opacity:0;}
+  }
+  .zone-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    width:100%;
+    gap:10px;
+  }
+  .zone-label{
+    font-size:10px;
+    letter-spacing:.15em;
+    color:rgba(43,50,44,.66);
+    text-transform:uppercase;
+  }
+  .zone-icon{
+    width:34px;
+    height:34px;
+    border-radius:10px;
+    display:grid;
+    place-items:center;
+    background:rgba(27,59,49,.10);
+    color:var(--green);
+  }
+  .zone-icon svg{width:18px;height:18px;}
+  .zone-title{
+    display:block;
+    font-family:"Noto Serif SC","Songti SC",serif;
+    font-size:clamp(20px,2.3vw,28px);
+    line-height:1.2;
+    margin-top:18px;
+  }
+  .zone-sub{
+    display:block;
+    margin-top:4px;
+    font-size:11px;
+    color:rgba(43,50,44,.68);
+  }
+  .zone-hint{
+    display:block;
+    margin-top:14px;
+    font-size:10px;
+    color:rgba(43,50,44,.60);
+    border-top:1px solid rgba(70,47,24,.18);
+    padding-top:9px;
+    width:100%;
+  }
+  .zone > span:last-child{display:block;}
+
+  .status-card{
+    margin-top:14px;
+    padding:15px 16px 14px;
+    border-radius:18px;
+    background:rgba(255,253,248,.86);
+    border:1px solid var(--line);
+  }
+  .status-row{
+    display:grid;
+    grid-template-columns:1.05fr .95fr 1.4fr;
+    gap:12px;
+    align-items:center;
+  }
+  .meter{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+  }
+  .meter-dot{
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:#b7b8b2;
+    box-shadow:0 0 0 4px rgba(183,184,178,.16);
+    flex:0 0 auto;
+    transition:background .25s ease, box-shadow .25s ease;
+  }
+  .lamp.is-on .meter-dot{
+    background:#e7b24d;
+    box-shadow:0 0 0 4px rgba(231,178,77,.18), 0 0 18px rgba(231,178,77,.55);
+  }
+  .meter-label{display:block;font-size:10px;color:var(--muted);letter-spacing:.08em;}
+  .meter-value{
+    display:block;
+    font-family:"Noto Serif SC","Songti SC",serif;
+    font-size:15px;
+    line-height:1.3;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .page-value{letter-spacing:.02em;}
+  .last-action{
+    font-size:12px;
+    color:var(--green);
+    line-height:1.5;
+    min-height:2.8em;
+    display:flex;
+    align-items:center;
+  }
+  .status-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px solid var(--line);
+  }
+  .mini-btn{
+    border:1px solid var(--line-strong);
+    background:transparent;
+    color:var(--green);
+    border-radius:999px;
+    padding:6px 11px;
+    font-size:11px;
+    cursor:pointer;
+    transition:border-color .2s ease,color .2s ease,background .2s ease;
+  }
+  .mini-btn:hover{border-color:var(--copper);color:var(--copper);}
+  .mini-btn:disabled{opacity:.45;cursor:wait;}
+  .demo-note{
+    margin:9px 0 0;
+    font-size:10px;
+    color:var(--muted);
+  }
+
+  .section{padding:clamp(42px,5vw,72px) 0;}
+  .section-head{
+    display:grid;
+    grid-template-columns:.9fr 1.1fr;
+    gap:clamp(18px,4vw,56px);
+    align-items:end;
+    margin-bottom:28px;
+  }
+  .section-head .eyebrow{margin-bottom:12px;}
+  h2{
+    margin:0;
+    font-size:clamp(28px,3.6vw,44px);
+    line-height:1.25;
+    letter-spacing:-.03em;
+  }
+  .lede{
+    margin:0;
+    color:#4d5b54;
+    font-size:14px;
+    line-height:1.9;
+    max-width:34em;
+  }
+
+  .cards-3{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+  }
+  .card{
+    background:rgba(255,253,248,.72);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:20px;
+    transition:transform .2s ease, border-color .2s ease, background .2s ease;
+  }
+  .card:hover{
+    transform:translateY(-3px);
+    border-color:rgba(180,118,58,.38);
+    background:rgba(255,253,248,.92);
+  }
+  .card .kicker{
+    font-size:10px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--copper);
+    font-weight:700;
+  }
+  .card h3{
+    margin:10px 0 8px;
+    font-size:20px;
+    line-height:1.35;
+  }
+  .card p{margin:0;color:#56635c;font-size:13px;line-height:1.8;}
+
+  .features{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+  }
+  .feature{
+    position:relative;
+    background:rgba(255,253,248,.72);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:19px 18px 18px;
+    min-height:178px;
+    transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .feature:hover{
+    transform:translateY(-3px);
+    border-color:rgba(180,118,58,.38);
+    box-shadow:0 12px 24px rgba(20,37,31,.06);
+  }
+  .feature-num{
+    font-family:"Noto Serif SC","Songti SC",serif;
+    color:var(--copper);
+    font-size:14px;
+    margin-bottom:22px;
+  }
+  .feature h3{margin:0 0 8px;font-size:18px;line-height:1.35;}
+  .feature p{margin:0;color:#56635c;font-size:12.5px;line-height:1.8;}
+
+  .usage-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:clamp(18px,4vw,48px);
+    align-items:start;
+  }
+  .steps{display:grid;gap:12px;}
+  .step{
+    display:grid;
+    grid-template-columns:44px 1fr;
+    gap:14px;
+    align-items:start;
+    padding:15px 16px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:rgba(255,253,248,.64);
+  }
+  .step-index{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    background:var(--green);
+    color:#fff;
+    font-family:"Noto Serif SC","Songti SC",serif;
+    font-size:14px;
+  }
+  .step h3{margin:0 0 3px;font-size:17px;}
+  .step p{margin:0;color:#56635c;font-size:12.5px;line-height:1.7;}
+
+  .rules-card{
+    background:var(--green);
+    color:#f7f2e9;
+    border-radius:22px;
+    padding:clamp(20px,2.4vw,28px);
+    box-shadow:var(--shadow);
+  }
+  .rules-card .eyebrow{color:var(--copper-2);margin-bottom:10px;}
+  .rules-card h3{
+    margin:0 0 16px;
+    font-size:24px;
+    line-height:1.3;
+    color:#fffdf8;
+  }
+  .rule{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:14px;
+    align-items:center;
+    padding:12px 0;
+    border-top:1px solid rgba(255,255,255,.17);
+  }
+  .rule:first-of-type{border-top:0;}
+  .rule-label{font-size:13px;color:rgba(255,253,248,.72);}
+  .rule-action{
+    font-family:"Noto Serif SC","Songti SC",serif;
+    font-size:17px;
+    color:#fffdf8;
+    text-align:right;
+  }
+  .rule-note{
+    margin:14px 0 0;
+    padding-top:14px;
+    border-top:1px solid rgba(255,255,255,.17);
+    color:rgba(255,253,248,.62);
+    font-size:11.5px;
+    line-height:1.7;
+  }
+
+  .calibration{
+    margin-top:clamp(22px,3vw,34px);
+    border-radius:26px;
+    background:
+      radial-gradient(circle at 86% 10%, rgba(180,118,58,.26), transparent 22rem),
+      var(--green);
+    color:#f8f2e7;
+    padding:clamp(24px,4vw,46px);
+    display:grid;
+    grid-template-columns:.95fr 1.05fr;
+    gap:clamp(22px,5vw,64px);
+    align-items:center;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    position:relative;
+  }
+  .calibration::after{
+    content:"3 × 3";
+    position:absolute;
+    right:20px;
+    bottom:-34px;
+    font-family:"Noto Serif SC","Songti SC",serif;
+    font-size:150px;
+    line-height:1;
+    color:rgba(255,255,255,.045);
+    pointer-events:none;
+  }
+  .calibration .eyebrow{color:var(--copper-2);}
+  .calibration h2{
+    color:#fffdf8;
+    font-size:clamp(28px,3.4vw,42px);
+    margin-bottom:12px;
+  }
+  .calibration p{
+    margin:0;
+    color:rgba(255,253,248,.68);
+    font-size:13.5px;
+    line-height:1.9;
+    max-width:33em;
+  }
+  .calib-steps{
+    position:relative;
+    z-index:1;
+    display:grid;
+    gap:12px;
+  }
+  .calib-step{
+    display:grid;
+    grid-template-columns:34px 1fr;
+    gap:13px;
+    align-items:center;
+    padding:13px 15px;
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:14px;
+    background:rgba(255,255,255,.055);
+  }
+  .calib-dot{
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(215,163,106,.65);
+    color:var(--copper-2);
+    font-size:11px;
+  }
+  .calib-step b{
+    display:block;
+    color:#fffdf8;
+    font-size:14px;
+    font-weight:600;
+  }
+  .calib-step span{
+    display:block;
+    margin-top:2px;
+    color:rgba(255,253,248,.58);
+    font-size:11.5px;
+  }
+
+  .boundary-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+  }
+  .boundary{
+    position:relative;
+    padding:19px 18px 17px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:rgba(255,253,248,.62);
+  }
+  .boundary::before{
+    content:"";
+    width:22px;
+    height:2px;
+    display:block;
+    background:var(--copper);
+    margin-bottom:16px;
+  }
+  .boundary h3{margin:0 0 7px;font-size:17px;}
+  .boundary p{margin:0;color:#56635c;font-size:12.5px;line-height:1.8;}
+
+  .quote{
+    margin:25px 0 0;
+    padding:clamp(20px,3vw,34px);
+    border-left:3px solid var(--copper);
+    background:rgba(255,253,248,.62);
+    border-radius:0 18px 18px 0;
+  }
+  .quote p{
+    margin:0;
+    font-family:"Noto Serif SC","Songti SC",serif;
+    font-size:clamp(18px,2.2vw,25px);
+    line-height:1.7;
+    color:var(--green);
+  }
+  .quote cite{
+    display:block;
+    margin-top:10px;
+    font-style:normal;
+    font-size:11px;
+    letter-spacing:.1em;
+    color:var(--muted);
+  }
+
+  .timeline{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:8px;
+    margin-top:8px;
+  }
+  .timeline-item{
+    position:relative;
+    padding:16px 14px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:rgba(255,253,248,.62);
+  }
+  .timeline-item::before{
+    content:"";
+    position:absolute;
+    left:14px;
+    top:-1px;
+    width:28px;
+    height:2px;
+    background:var(--copper);
+  }
+  .timeline-item span{
+    display:block;
+    font-size:10px;
+    letter-spacing:.14em;
+    color:var(--copper);
+    margin-bottom:8px;
+  }
+  .timeline-item b{
+    display:block;
+    font-family:"Noto Serif SC","Songti SC",serif;
+    font-size:16px;
+    line-height:1.45;
+    margin-bottom:5px;
+  }
+  .timeline-item p{margin:0;color:#56635c;font-size:11.5px;line-height:1.7;}
+
+  .footer{
+    padding:30px 0 46px;
+    border-top:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.8;
+  }
+  .footer strong{color:var(--green);font-weight:600;}
+
+  .reveal{
+    opacity:0;
+    transform:translateY(16px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.is-visible{opacity:1;transform:none;}
+
+  @media (max-width: 980px){
+    .hero{grid-template-columns:1fr;gap:36px;padding-top:48px;}
+    .hero-copy{max-width:720px;}
+    .board-shell{max-width:620px;}
+    .features{grid-template-columns:repeat(2,1fr);}
+    .section-head{grid-template-columns:1fr;gap:14px;align-items:start;}
+    .usage-grid{grid-template-columns:1fr;}
+    .calibration{grid-template-columns:1fr;}
+    .boundary-grid{grid-template-columns:repeat(2,1fr);}
+    .timeline{grid-template-columns:repeat(3,1fr);}
+  }
+  @media (max-width: 700px){
+    .topbar{padding:12px 18px;}
+    .nav{display:none;}
+    .top-note{display:none;}
+    .hero{padding:38px 0 42px;}
+    h1{font-size:clamp(34px,10vw,48px);}
+    .cards-3,.features,.boundary-grid{grid-template-columns:1fr;}
+    .board{padding:12px;gap:9px;aspect-ratio:1.28/1;}
+    .board-topline{font-size:10px;}
+    .zone{padding:13px 12px;}
+    .zone-title{font-size:21px;margin-top:3px;}
+    .zone-hint{margin-top:7px;padding-top:6px;}
+    .status-row{grid-template-columns:1fr 1fr;}
+    .last-action{grid-column:1 / -1;min-height:0;padding-top:8px;border-top:1px solid var(--line);}
+    .timeline{grid-template-columns:1fr 1fr;}
+    .footer{flex-direction:column;}
+  }
+  @media (max-width: 420px){
+    .timeline{grid-template-columns:1fr;}
+    .zone-icon{width:29px;height:29px;}
+    .zone-icon svg{width:16px;height:16px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+    .reveal{opacity:1;transform:none;}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="SmartBench 功能方案">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span>SMARTBENCH · 功能方案</span>
+  </a>
+  <nav class="nav" aria-label="页面导航">
+    <a href="#scenario">场景</a>
+    <a href="#features">功能</a>
+    <a href="#usage">交互</a>
+    <a href="#calibration">校准</a>
+    <a href="#boundary">边界</a>
+  </nav>
+  <span class="top-note">高层概览 · 不含具体技术</span>
+</header>
+
+<main id="top">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Lab Bench Interaction · 功能构想</p>
+      <h1 id="hero-title">一块会听懂<em>敲击</em>的实验台交互板</h1>
+      <p class="hero-lede">
+        把一块独立小板放在电子实验台边，轻敲左区控制工作灯，轻敲右区翻动电脑页面。双手拿着探针或戴着防静电手套时，不用放下东西，也不用去够键盘鼠标。
+      </p>
+      <div class="chips" aria-label="方案关键词">
+        <span class="chip">左右两区</span>
+        <span class="chip">单击 / 双击</span>
+        <span class="chip">板边即时响应</span>
+        <span class="chip">重新摆放可恢复</span>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#features">看功能地图</a>
+        <a class="btn btn-ghost" href="#usage">看怎么用</a>
+      </div>
+    </div>
+
+    <div class="board-shell" aria-label="可交互的功能演示板">
+      <div class="board-topline">
+        <span>独立小板 · 不占桌面</span>
+        <span>点击下方区域体验</span>
+      </div>
+      <div class="board" id="board">
+        <button class="zone" type="button" data-zone="left" aria-label="左区：单击开关灯，双击调节亮度">
+          <span class="zone-top">
+            <span class="zone-label">左区 / LIGHT</span>
+            <span class="zone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18h6"></path>
+                <path d="M10 21h4"></path>
+                <path d="M8.4 14.2A6 6 0 1 1 15.6 14.2c-.7.5-1.1 1.3-1.1 2.1H9.5c0-.8-.4-1.6-1.1-2.1Z"></path>
+              </svg>
+            </span>
+          </span>
+          <span>
+            <span class="zone-title">灯光</span>
+            <span class="zone-sub">单击开 / 关 · 双击调亮度</span>
+            <span class="zone-hint">轻敲一次，板边直接响应</span>
+          </span>
+        </button>
+
+        <button class="zone" type="button" data-zone="right" aria-label="右区：单击上一页，双击下一页">
+          <span class="zone-top">
+            <span class="zone-label">右区 / PAGE</span>
+            <span class="zone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="3.5" width="14" height="17" rx="2"></rect>
+                <path d="M8.5 8h7"></path>
+                <path d="M8.5 12h5"></path>
+                <path d="M8.5 16h7"></path>
+              </svg>
+            </span>
+          </span>
+          <span>
+            <span class="zone-title">翻页</span>
+            <span class="zone-sub">单击上一页 · 双击下一页</span>
+            <span class="zone-hint">连接电脑后控制演示页面</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="status-card" aria-live="polite">
+        <div class="status-row">
+          <div class="meter lamp" id="lampMeter">
+            <span class="meter-dot" aria-hidden="true"></span>
+            <span>
+              <span class="meter-label">工作灯</span>
+              <span class="meter-value" id="lampValue">关闭</span>
+            </span>
+          </div>
+          <div class="meter">
+            <span class="meter-dot" style="background:#B4763A;box-shadow:0 0 0 4px rgba(180,118,58,.14);" aria-hidden="true"></span>
+            <span>
+              <span class="meter-label">演示页面</span>
+              <span class="meter-value page-value" id="pageValue">第 1 / 3 页</span>
+            </span>
+          </div>
+          <div class="last-action" id="lastAction">等待敲击：可以单击或快速双击左 / 右区域。</div>
+        </div>
+        <div class="status-actions">
+          <button class="mini-btn" type="button" id="calibrateBtn">模拟重新校准</button>
+          <button class="mini-btn" type="button" id="resetBtn">重置演示</button>
+        </div>
+        <p class="demo-note">这是页内模拟演示：单击或双击板面区域，观察灯光与页面反馈；不代表真实设备性能。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap reveal" id="scenario" aria-labelledby="scenario-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">01 / 场景</p>
+        <h2 id="scenario-title">为什么要在实验台上“敲一下”</h2>
+      </div>
+      <p class="lede">电子实验和测试工位里，手常常被探针、元器件或手套占着。调整工作灯、翻看电路图、切换电脑页面，本来都是小动作，却总要放下东西去够键盘鼠标。</p>
+    </div>
+    <div class="cards-3">
+      <article class="card">
+        <div class="kicker">HANDS BUSY</div>
+        <h3>双手被占用</h3>
+        <p>拿着探针或戴着防静电手套时，不方便摘手套、放工具，再去操作键盘和鼠标。</p>
+      </article>
+      <article class="card">
+        <div class="kicker">DESK SPACE</div>
+        <h3>桌面已经够挤</h3>
+        <p>键盘、鼠标、示波器和开发板都在桌上。再放一块大触摸屏或独立按键面板，只会更拥挤。</p>
+      </article>
+      <article class="card">
+        <div class="kicker">QUIET &amp; PRIVATE</div>
+        <h3>不想拍画面，也不想喊</h3>
+        <p>摄像头会有遮挡和隐私顾虑；语音在多人实验室里容易受噪声干扰。轻敲板面是一种更安静、更直接的输入方式。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap reveal" id="features" aria-labelledby="features-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">02 / 功能地图</p>
+        <h2 id="features-title">八个功能，围绕“敲一下就有反应”</h2>
+      </div>
+      <p class="lede">功能不追求多，而是把“左 / 右两区、单击 / 双击、日常动作不误触发”做清楚。所有响应都在板边完成，电脑只是可选的翻页对象。</p>
+    </div>
+    <div class="features">
+      <article class="feature">
+        <div class="feature-num">01</div>
+        <h3>轻敲感应</h3>
+        <p>轻敲板面就能触发，不需要额外按键面板，也不改变原有桌体。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-num">02</div>
+        <h3>左右分区</h3>
+        <p>左区管工作灯，右区管电脑翻页；敲哪边，执行哪边的动作，区域不混。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-num">03</div>
+        <h3>单击 / 双击</h3>
+        <p>同一区域单击与快速双击对应不同动作；双击不会先触发一次单击。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-num">04</div>
+        <h3>日常误触过滤</h3>
+        <p>打字、放下镊子、挪动电路板等动作，尽量不误触发；不确定时宁可不动。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-num">05</div>
+        <h3>快捷重新校准</h3>
+        <p>板子挪动或重新摆放后，左右各敲 3 次，约 30–60 秒重新记住两区。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-num">06</div>
+        <h3>工作灯控制</h3>
+        <p>左区单击开关灯，双击切换亮度；不连接电脑也能独立使用。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-num">07</div>
+        <h3>电脑翻页</h3>
+        <p>右区单击上一页、双击下一页；连接电脑后控制演示页面，不改变原有操作习惯。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-num">08</div>
+        <h3>状态提示</h3>
+        <p>板边小屏或指示灯提示当前模式、校准状态和动作反馈，敲完就知道有没有生效。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap reveal" id="usage" aria-labelledby="usage-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">03 / 使用方式</p>
+        <h2 id="usage-title">放稳、敲三下、开始用</h2>
+      </div>
+      <p class="lede">交互保持简单：两区、两种敲击节奏、两个常用动作。左右功能可以按使用习惯互换。</p>
+    </div>
+    <div class="usage-grid">
+      <div class="steps">
+        <div class="step">
+          <div class="step-index">01</div>
+          <div>
+            <h3>把小板放稳</h3>
+            <p>放在实验台侧边或操作区旁边，不占键盘鼠标的主要位置。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-index">02</div>
+          <div>
+            <h3>左右各敲三次</h3>
+            <p>按板边提示，左区轻敲 3 次、右区轻敲 3 次，让板子记住两区。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-index">03</div>
+          <div>
+            <h3>开始使用</h3>
+            <p>左区单击开关灯、双击调亮度；右区单击上一页、双击下一页。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-index">04</div>
+          <div>
+            <h3>挪动后再敲三下</h3>
+            <p>板子换位置或重新固定后，重新做一次左右各 3 次的快捷校准。</p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="rules-card" aria-label="交互规则">
+        <p class="eyebrow">Interaction Rules</p>
+        <h3>交互规则</h3>
+        <div class="rule">
+          <span class="rule-label">左区 · 单击</span>
+          <span class="rule-action">开 / 关工作灯</span>
+        </div>
+        <div class="rule">
+          <span class="rule-label">左区 · 双击</span>
+          <span class="rule-action">切换亮度</span>
+        </div>
+        <div class="rule">
+          <span class="rule-label">右区 · 单击</span>
+          <span class="rule-action">上一页</span>
+        </div>
+        <div class="rule">
+          <span class="rule-label">右区 · 双击</span>
+          <span class="rule-action">下一页</span>
+        </div>
+        <p class="rule-note">双击不先执行单击；左右两区的功能可以按需要互换。滑动、长按和更多手势不在本版范围内。</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section wrap reveal" id="calibration" aria-labelledby="calibration-title">
+    <div class="calibration">
+      <div>
+        <p class="eyebrow">04 / 快捷校准</p>
+        <h2 id="calibration-title">换了个位置，敲三下就重新认识你</h2>
+        <p>操作板挪动、重新摆放，或者换了一双手套，手感都可能变化。不需要重新烧录程序，也不用找技术人员；左右各敲 3 次，板子会重新记住两区。</p>
+      </div>
+      <div class="calib-steps" aria-label="快捷校准步骤">
+        <div class="calib-step">
+          <div class="calib-dot">1</div>
+          <div>
+            <b>左区轻敲 3 次</b>
+            <span>按正常使用力度即可，不需要特别用力。</span>
+          </div>
+        </div>
+        <div class="calib-step">
+          <div class="calib-dot">2</div>
+          <div>
+            <b>右区轻敲 3 次</b>
+            <span>板边提示完成进度；敲得太乱会提示重来。</span>
+          </div>
+        </div>
+        <div class="calib-step">
+          <div class="calib-dot">3</div>
+          <div>
+            <b>立即恢复使用</b>
+            <span>校准结果会保留；掉电后也不需要每次都重做。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap reveal" id="boundary" aria-labelledby="boundary-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">05 / 功能边界</p>
+        <h2 id="boundary-title">先把“不做什么”说清楚</h2>
+      </div>
+      <p class="lede">这不是一块万能桌面，也不是要替代键盘。它只解决一个很小但高频的问题：双手被占用时，快速完成灯光和翻页两个动作。</p>
+    </div>
+    <div class="boundary-grid">
+      <article class="boundary">
+        <h3>不做复杂手势</h3>
+        <p>第一版只做左右两区的单击 / 双击；滑动、长按、多指和更多手势不包含。</p>
+      </article>
+      <article class="boundary">
+        <h3>不覆盖整张桌子</h3>
+        <p>只做一块独立小板，独立放置，减少打字、挪电脑等桌面动作的直接干扰。</p>
+      </article>
+      <article class="boundary">
+        <h3>不替代键盘鼠标</h3>
+        <p>不负责打字、画图或复杂编辑，只承担工作灯和翻页两个高频小动作。</p>
+      </article>
+      <article class="boundary">
+        <h3>不拍画面，不依赖网络</h3>
+        <p>不使用摄像头，不在云端处理，不依赖手机 App；板边直接响应。</p>
+      </article>
+      <article class="boundary">
+        <h3>不追求“所有敲击都识别”</h3>
+        <p>不确定的轻敲宁可漏掉，也不要在打字、放工具时误触发。</p>
+      </article>
+      <article class="boundary">
+        <h3>不主张“首次提出”</h3>
+        <p>敲击桌面交互已有研究和产品；本方案把场景收缩到电子实验台的两区单击 / 双击与重新摆放后的快速校准。</p>
+      </article>
+    </div>
+    <blockquote class="quote">
+      <p>“宁可漏掉一次不确定的轻敲，也不要在打字、放工具时误触发。”</p>
+      <cite>本方案的功能取舍原则</cite>
+    </blockquote>
+  </section>
+
+  <section class="section wrap reveal" aria-labelledby="demo-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">06 / 演示顺序</p>
+        <h2 id="demo-title">如果只演示一遍，按这个顺序讲</h2>
+      </div>
+      <p class="lede">不讲内部实现，只看用户看到的功能：灯有没有亮、页面有没有翻、误触有没有发生、挪动后能不能恢复。</p>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <span>STEP 01</span>
+        <b>左区单击</b>
+        <p>工作灯开 / 关，板边立即有反馈。</p>
+      </div>
+      <div class="timeline-item">
+        <span>STEP 02</span>
+        <b>左区双击</b>
+        <p>切换亮度，不会先关一次灯再亮。</p>
+      </div>
+      <div class="timeline-item">
+        <span>STEP 03</span>
+        <b>右区单击 / 双击</b>
+        <p>电脑演示页面上一页 / 下一页。</p>
+      </div>
+      <div class="timeline-item">
+        <span>STEP 04</span>
+        <b>日常动作测试</b>
+        <p>打字、放工具、挪板，观察是否误触发。</p>
+      </div>
+      <div class="timeline-item">
+        <span>STEP 05</span>
+        <b>重新校准</b>
+        <p>把板子挪动后左右各敲 3 次，恢复使用。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer wrap">
+    <div>
+      <strong>SmartBench · 功能方案</strong><br>
+      面向电子实验台的轻敲交互板 · 高层功能概览
+    </div>
+    <div>
+      只描述功能与使用方式，不含具体技术实现。<br>
+      2026 年 12 月
+    </div>
+  </footer>
+</main>
+
+<script>
+(function(){
+  const zones = document.querySelectorAll('.zone');
+  const lampMeter = document.getElementById('lampMeter');
+  const lampValue = document.getElementById('lampValue');
+  const pageValue = document.getElementById('pageValue');
+  const lastAction = document.getElementById('lastAction');
+  const calibrateBtn = document.getElementById('calibrateBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  const pages = 3;
+  const state = {
+    lampOn: false,
+    brightness: 2,
+    page: 1,
+    pending: null,
+    calibrating: false
+  };
+
+  function setLog(text){
+    lastAction.textContent = text;
+  }
+
+  function render(){
+    lampMeter.classList.toggle('is-on', state.lampOn);
+    lampValue.textContent = state.lampOn ? '亮度 ' + state.brightness + ' 档' : '关闭';
+    pageValue.textContent = '第 ' + state.page + ' / ' + pages + ' 页';
+  }
+
+  function flash(zone){
+    zone.classList.remove('hit');
+    void zone.offsetWidth;
+    zone.classList.add('hit');
+    window.setTimeout(() => zone.classList.remove('hit'), 460);
+  }
+
+  function act(zoneName, kind){
+    if (state.calibrating) return;
+    if (zoneName === 'left'){
+      if (kind === 'single'){
+        state.lampOn = !state.lampOn;
+        if (state.lampOn && (state.brightness < 1 || state.brightness > 3)) state.brightness = 2;
+        setLog(state.lampOn ? '左区单击：工作灯已打开，亮度 ' + state.brightness + ' 档。' : '左区单击：工作灯已关闭。');
+      } else {
+        state.brightness = state.brightness >= 3 ? 1 : state.brightness + 1;
+        state.lampOn = true;
+        setLog('左区双击：工作灯亮度切换到 ' + state.brightness + ' 档。');
+      }
+    } else {
+      if (kind === 'single'){
+        state.page = state.page <= 1 ? pages : state.page - 1;
+        setLog('右区单击：回到第 ' + state.page + ' 页。');
+      } else {
+        state.page = state.page >= pages ? 1 : state.page + 1;
+        setLog('右区双击：翻到第 ' + state.page + ' 页。');
+      }
+    }
+    render();
+  }
+
+  function handleZone(zone){
+    if (state.calibrating) return;
+    const zoneName = zone.dataset.zone;
+    const now = performance.now();
+    flash(zone);
+
+    if (state.pending && state.pending.zone === zoneName && now - state.pending.time < 430){
+      window.clearTimeout(state.pending.timer);
+      state.pending = null;
+      act(zoneName, 'double');
+      return;
+    }
+
+    if (state.pending){
+      window.clearTimeout(state.pending.timer);
+      const previous = state.pending.zone;
+      state.pending = null;
+      act(previous, 'single');
+    }
+
+    const timer = window.setTimeout(function(){
+      if (state.pending && state.pending.zone === zoneName){
+        state.pending = null;
+        act(zoneName, 'single');
+      }
+    }, 360);
+
+    state.pending = { zone: zoneName, time: now, timer: timer };
+  }
+
+  zones.forEach(function(zone){
+    zone.addEventListener('click', function(){ handleZone(zone); });
+  });
+
+  calibrateBtn.addEventListener('click', function(){
+    if (state.calibrating) return;
+    state.calibrating = true;
+    calibrateBtn.disabled = true;
+    resetBtn.disabled = true;
+    if (state.pending){
+      window.clearTimeout(state.pending.timer);
+      state.pending = null;
+    }
+    setLog('重新校准：请先在左区轻敲 3 次……');
+    window.setTimeout(function(){
+      setLog('重新校准：左区完成，接着在右区轻敲 3 次……');
+    }, 520);
+    window.setTimeout(function(){
+      state.calibrating = false;
+      calibrateBtn.disabled = false;
+      resetBtn.disabled = false;
+      setLog('校准完成：左右两区已重新记住，可以继续使用。');
+    }, 1120);
+  });
+
+  resetBtn.addEventListener('click', function(){
+    if (state.calibrating) return;
+    if (state.pending){
+      window.clearTimeout(state.pending.timer);
+      state.pending = null;
+    }
+    state.lampOn = false;
+    state.brightness = 2;
+    state.page = 1;
+    setLog('演示已重置。单击或双击左 / 右区域开始体验。');
+    render();
+  });
+
+  const reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window){
+    const io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(function(el){ io.observe(el); });
+  } else {
+    reveals.forEach(function(el){ el.classList.add('is-visible'); });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
