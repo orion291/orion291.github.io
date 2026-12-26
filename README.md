@@ -1,2 +1,3 @@
-# orion291.github.io
-Protected static site
+# Protected Site
+
+Static files in this repository are encrypted. Unlock requires the site password.
